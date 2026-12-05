@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - remove-github-packages-auth
+      - self-auto-build
 
 permissions:
   contents: write
