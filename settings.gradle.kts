@@ -1,21 +1,42 @@
-rootProject.name = "feurstagram-patches"
-
 pluginManagement {
+    includeBuild("build/morphe-sources/morphe-patches-gradle-plugin")
     repositories {
         gradlePluginPortal()
         google()
-        maven {
-            name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/MorpheApp/registry")
-            credentials {
-                username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
-                password = providers.gradleProperty("gpr.key").orNull ?: System.getenv("GITHUB_TOKEN")
-            }
-        }
-        maven { url = uri("https://jitpack.io") }
+        mavenCentral()
     }
 }
 
 plugins {
     id("app.morphe.patches") version "1.3.2"
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        google()
+        mavenCentral()
+        maven {
+            url = uri("https://jitpack.io")
+            content {
+                includeGroup("com.github.MorpheApp.smali")
+                includeGroup("com.github.MorpheApp")
+                includeGroup("com.github.REAndroid")
+            }
+        }
+    }
+}
+
+rootProject.name = "feurstagram-patches"
+
+includeBuild("build/morphe-sources/morphe-patcher") {
+    dependencySubstitution {
+        substitute(module("app.morphe:morphe-patcher")).using(project(":"))
+    }
+}
+
+includeBuild("build/morphe-sources/morphe-patches-library") {
+    dependencySubstitution {
+        substitute(module("app.morphe:morphe-patches-library")).using(project(":patch-library"))
+    }
 }
