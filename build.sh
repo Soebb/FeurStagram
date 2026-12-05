@@ -41,7 +41,10 @@ if [ -d "/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home" ]; then
     export JAVA_HOME="/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home"
 fi
 
-# Morphe build dependencies are bootstrapped from pinned public source tags.\n# No GitHub authentication or GitHub Packages access is required.\n\n# The extension is an Android library, so the Android SDK must be locatable.
+# Morphe build dependencies are bootstrapped from pinned public source tags.
+# No GitHub authentication or GitHub Packages access is required.
+
+# The extension is an Android library, so the Android SDK must be locatable.
 if [ -z "${ANDROID_HOME:-}" ]; then
     for sdk in "$HOME/Library/Android/sdk" "$HOME/Android/Sdk" \
         "/opt/homebrew/share/android-commandlinetools" "/usr/local/share/android-commandlinetools" \
