@@ -142,7 +142,7 @@ case "$APK" in
 esac
 
 echo "==> [1/3] Preparing local Morphe source builds"
-"$DIR/scripts/bootstrap-morphe.sh"
+bash "$DIR/scripts/bootstrap-morphe.sh"
 
 echo "==> [1/3] Building patch bundle (.mpp)"
 "$DIR/gradlew" -p "$DIR" :patches:build
