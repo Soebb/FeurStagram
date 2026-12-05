@@ -31,6 +31,13 @@ fetch_source() {
     rm -f "$archive"
 }
 
+for tool in curl tar perl sed; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "Error: required tool not found: $tool" >&2
+        exit 1
+    fi
+done
+
 mkdir -p "$CACHE"
 PLUGIN="$CACHE/morphe-patches-gradle-plugin"
 PATCHER="$CACHE/morphe-patcher"
