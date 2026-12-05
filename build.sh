@@ -41,15 +41,7 @@ if [ -d "/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home" ]; then
     export JAVA_HOME="/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home"
 fi
 
-# The patcher dependency lives on GitHub Packages. Credentials come from
-# ~/.gradle/gradle.properties (gpr.user/gpr.key); otherwise fall back to the
-# GitHub CLI token if it is available (needs the read:packages scope).
-if [ -z "${GITHUB_TOKEN:-}" ] && command -v gh >/dev/null 2>&1; then
-    export GITHUB_TOKEN="$(gh auth token 2>/dev/null || true)"
-    export GITHUB_ACTOR="${GITHUB_ACTOR:-$(gh api user --jq .login 2>/dev/null || true)}"
-fi
-
-# The extension is an Android library, so the Android SDK must be locatable.
+# Morphe build dependencies are bootstrapped from pinned public source tags.\n# No GitHub authentication or GitHub Packages access is required.\n\n# The extension is an Android library, so the Android SDK must be locatable.
 if [ -z "${ANDROID_HOME:-}" ]; then
     for sdk in "$HOME/Library/Android/sdk" "$HOME/Android/Sdk" \
         "/opt/homebrew/share/android-commandlinetools" "/usr/local/share/android-commandlinetools" \
@@ -148,6 +140,9 @@ case "$APK" in
         APK="$MERGED"
         ;;
 esac
+
+echo "==> [1/3] Preparing local Morphe source builds"
+"$DIR/scripts/bootstrap-morphe.sh"
 
 echo "==> [1/3] Building patch bundle (.mpp)"
 "$DIR/gradlew" -p "$DIR" :patches:build
