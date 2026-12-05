@@ -19,7 +19,9 @@ Release asset.
    ```
    This builds the local patch bundle and applies the **Clone** patch, producing
    `feurstagram.apk` with package ID
-   `com.instagram.android.feurstagram`.
+   `com.instagram.android.feurstagram`. The patch report is printed in the
+   build log; the parser accepts both string and object entries so a report
+   format variation does not interrupt the build.
 5. Checks the package ID, ARM64 native libraries, APK structure, and APK
    signature before publishing.
 6. Creates a uniquely tagged GitHub Release and attaches
