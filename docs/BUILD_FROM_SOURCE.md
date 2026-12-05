@@ -1,32 +1,36 @@
 # Build from source
 
-This guide explains how to build Feurstagram yourself. Building from source lets
-you inspect the patches and avoid trusting a prebuilt APK.
+This guide explains how to build Feurstagram yourself. The build downloads the
+pinned, public Morphe source projects and compiles them locally with Gradle.
+**No GitHub account, Personal Access Token, or GitHub Packages credentials are
+required.**
 
 ## Requirements
 
-- JDK 21 and the Android SDK (`ANDROID_HOME` set, build-tools installed)
-- A GitHub token with the `read:packages` scope in `~/.gradle/gradle.properties`
-  (used to fetch the patcher dependency):
-  ```properties
-  gpr.user=<your-github-username>
-  gpr.key=<token-with-read:packages>
-  ```
+- JDK 21
+- Android SDK with the required platform/build-tools installed and
+  `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) configured
+- `curl`, `tar`, and `perl` (used by the Morphe source bootstrap script)
 - A supported Instagram APK (arm64-v8a from a trusted source such as APKMirror)
 
 ## Steps
 
 1. Clone the repository.
    ```sh
-   git clone https://github.com/jean-voila/Feurstagram.git
-   cd Feurstagram
+   git clone https://github.com/Soebb/FeurStagram.git
+   cd FeurStagram
    ```
 
 2. Build and apply the patches to your Instagram APK.
    ```sh
    ./build.sh instagram.apk
    ```
-   Add `--clone` to install alongside a stock Instagram, and `--install` to push
+   On the first run, the bootstrap script downloads pinned public source
+   archives for Morphe Gradle Plugin 1.3.2, Morphe Patcher 1.5.2, and Morphe
+   Patches Library 1.2.0 into `build/morphe-sources/`. They are compiled as
+   local Gradle composite builds. Later runs reuse the cached sources.
+
+   Add `--clone` to install alongside stock Instagram, and `--install` to push
    to a connected device:
    ```sh
    ./build.sh instagram.apk --clone --install
@@ -60,6 +64,10 @@ keep the same one to reinstall without losing app data.
 
 ## Notes
 
+- The Morphe source versions are pinned in `scripts/bootstrap-morphe.sh`.
+  To update them, change the version constants there and test a clean build.
+- The bootstrap cache lives under `build/` and can be removed to force a fresh
+  download.
 - Only use APKs from trusted sources.
 - Patches are fingerprint-based, so a new Instagram version usually only needs a
   rebuild.
