@@ -107,7 +107,7 @@ REPORT="$DIR/build/patch-report.json"
 if [ "$DEV" -eq 1 ]; then
     OUT="$DIR/feurstagram-dev.apk"
     REPORT="$DIR/build/patch-report-dev.json"
-    AAPT2="$(ls -t "${ANDROID_HOME:-}/build-tools/"*/aapt2 2>/dev/null | head -1 || true)"
+    AAPT2="$(ls -t "${ANDROID_HOME:-}"/build-tools/*/aapt2 2>/dev/null | head -1 || true)"
     if [ -z "$AAPT2" ]; then
         echo "Error: aapt2 is required to verify the development APK (Android SDK build-tools)." >&2
         exit 1
@@ -216,17 +216,33 @@ if [ "$DEV" -eq 1 ]; then
     fi
 fi
 
-# Surface which patches actually applied. The CLI aborts on the first failure, so
-# this is mostly a receipt — but a fingerprint that quietly stopped matching on a
-# new Instagram build is exactly the regression that shipped as issue #117.
+# Surface which patches actually applied. Morphe report versions may encode
+# entries as either strings or objects; normalize both forms for readable logs.
 if [ -f "$REPORT" ] && command -v python3 >/dev/null 2>&1; then
     python3 - "$REPORT" <<'EOF' || true
 import json, sys
-report = json.load(open(sys.argv[1]))
-for patch in report.get("appliedPatches", []):
-    print(f"    ok   {patch.get('name')}")
-for patch in report.get("failedPatches", []):
-    print(f"    FAIL {patch.get('name')}: {patch.get('exception') or patch.get('error') or ''}")
+
+with open(sys.argv[1], encoding="utf-8") as stream:
+    report = json.load(stream)
+
+def describe(entry):
+    if isinstance(entry, str):
+        return entry
+    if isinstance(entry, dict):
+        return str(entry.get("name") or entry.get("patch") or entry.get("id") or json.dumps(entry, sort_keys=True))
+    return str(entry)
+
+for key, label in (("appliedPatches", "ok"), ("failedPatches", "FAIL")):
+    entries = report.get(key, []) if isinstance(report, dict) else []
+    if not isinstance(entries, list):
+        entries = [entries]
+    for entry in entries:
+        detail = describe(entry)
+        if label == "FAIL" and isinstance(entry, dict):
+            reason = entry.get("exception") or entry.get("error")
+            if reason:
+                detail = f"{detail}: {reason}"
+        print(f"    {label:<4} {detail}")
 EOF
 fi
 
