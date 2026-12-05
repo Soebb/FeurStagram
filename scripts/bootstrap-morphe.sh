@@ -61,6 +61,11 @@ if grep -q 'settings.configureDependencies()' "$PLUGIN_SETTINGS"; then
     rm -f "$PLUGIN_SETTINGS.bak"
 fi
 
+if grep -q 'settings.configureDependencies()' "$PLUGIN_SETTINGS"; then
+    echo "Error: could not disable the upstream private registry hook." >&2
+    exit 1
+fi
+
 # Give the library build only public plugin/dependency repositories. The patcher
 # is included by the top-level build, so the upstream nested include is omitted.
 cat > "$LIBRARY/settings.gradle.kts" <<'SETTINGS'
@@ -100,6 +105,11 @@ SETTINGS
 PATCHER_BUILD="$PATCHER/build.gradle.kts"
 if grep -q 'maven.pkg.github.com/MorpheApp/registry' "$PATCHER_BUILD"; then
     perl -0pi -e 's/\n    maven \{\n        \/\/ A repository must be specified.*?\n    \}\n(?=\})/\n/s' "$PATCHER_BUILD"
+fi
+
+if grep -q 'maven.pkg.github.com/MorpheApp/registry' "$PATCHER_BUILD"; then
+    echo "Error: could not remove the unused private registry from Morphe Patcher." >&2
+    exit 1
 fi
 
 # Mark each prepared source tree so later builds reuse it without downloading.
