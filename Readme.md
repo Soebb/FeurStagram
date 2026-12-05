@@ -293,12 +293,12 @@ within the same session instead of forcing a reinstall.
 ## Requirements
 
 - JDK 21 and the Android SDK (`ANDROID_HOME` set, build-tools installed)
-- A GitHub token with the `read:packages` scope in `~/.gradle/gradle.properties`,
-  used to fetch the patcher dependency:
-  ```properties
-  gpr.user=<your-github-username>
-  gpr.key=<token-with-read:packages>
-  ```
+- `curl`, `tar`, and `perl` for the one-time Morphe source bootstrap
+
+Morphe's Gradle plugin, patcher, and patches library are downloaded from pinned
+public source tags and built locally. **No GitHub account, Personal Access
+Token, or GitHub Packages credentials are required.** See
+[Build from source](docs/BUILD_FROM_SOURCE.md) for details.
 
 ## Build from source
 
